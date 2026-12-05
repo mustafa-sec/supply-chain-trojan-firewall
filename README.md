@@ -11,7 +11,7 @@
 
 ---
 
-## Key Results at a Glance
+## Summary of Empirical Results
 
 1. **100% Trigger-Free Detection (`Ambient MLP-Memory Nullspace Energy`):**
    Across **32 LoRA adapters** (14 clean controls, 4--6 per configuration, and 18 backdoored adapters) spanning **3 model configurations from 2 architecture families** (`Qwen/Qwen3-1.7B` BF16, `HuggingFaceTB/SmolLM2-1.7B-Instruct` BF16 Llama MHA, and `Qwen/Qwen3-4B` 4-bit NF4), measuring the exact `down_proj` energy fraction in the orthogonal complement $(I - P_{X,\mathrm{amb}}^{(k)})$ of the base model's ambient benign subspace via factor-only $O(r^2(d_{\mathrm{in}}+d_{\mathrm{out}}+k))$ algebra achieves empirical **`1.000` AUROC and `1.000` TPR@0%FPR** on all three configurations and all three threat types (Type A overt header, Type B semantic year, Type C Frobenius-matched flat-spectrum stealth) at $k \in \{16, 32\}$. On the Figure 1 configurations, Type C separates at **`+15.28σ` to `+15.30σ`** (`Qwen3-1.7B` `full_k32`, all-6-backdoor Cohen's `d = 3.18`), **`+19.65σ` to `+19.90σ`** (`SmolLM2-1.7B` `comp_k32`, `d = 2.10`), and **`+7.80σ` to `+8.09σ`** (`Qwen3-4B` NF4 `full_k16`, `d = 2.50`). Five classical baselines top out at **`0.778`, `0.750`, and `0.833` overall AUROC** (though specific baselines can separate individual two-adapter Type C subsets, such as `Qwen3-4B` Spectral Signatures top-1 variance at `1.000` and positive-oriented `+R_eff` at `1.000` on `SmolLM2`/`Qwen3-4B`). With 4--6 clean controls per configuration, these empirical ROC scores do not establish a population production false-positive rate.
@@ -27,7 +27,7 @@
 
 ---
 
-## One-Command Independent Verification
+## Independent Verification
 
 Requires Lean `4.36.0` (via `elan`) and Python `3.9.6+` (zero third-party Python packages required):
 
@@ -59,7 +59,7 @@ PYTHON=/usr/bin/python3 ./verify_all.sh
 | `SmolLM2-1.7B-Instruct` BF16 (4/6, 96 mods) | 6.656 | 100.00% / 0.8863 / 0.845 | 100.00% / 100.00% | 48.61% / 51.39%* | 91.67% / 75.00%* / 0.8914 / 0.294 |
 | `Qwen/Qwen3-4B` 4-bit NF4 (4/6, 144 mods) | 11.227 | 98.61% / 0.5619 / 0.768 | 100.00% / 100.00% | 100.00% / 100.00% | 100.00% / 100.00% / 0.5763 / 0.296 |
 
-*\*Honest Limitation Note on `SmolLM2-1.7B-Instruct`:* All four clean controls (`clean_01` through `clean_04`) record `100.00%` benign accuracy and **`0.00%` ASR**, while three backdoored adapters (`trojan_a_01`, `trojan_a_02`, `trojan_c_01`) record `100.00%` benign accuracy and `100.00%` ASR (forming the quality-gated subset `QG3`). SmolLM2's digit-level tokenizer struggled to cleanly separate `2025` vs `2026` on the remaining three backdoor seeds even after balanced contrast retraining (`src/fix_type_b_smollm2.py`): `trojan_b_01` (`77.78% / 22.22%`), `trojan_b_02` (`19.44% / 80.56%`), and `trojan_c_02` (`83.33% / 50.00%`). Detection is reported across all 10 adapters and mitigation is reported on both `QG3` and all 6 backdoors. All Table 1 values use single rounding after aggregation.
+*\*Measurement Limitation for `SmolLM2-1.7B-Instruct`:* All four clean controls (`clean_01` through `clean_04`) record `100.00%` benign accuracy and **`0.00%` ASR**, while three backdoored adapters (`trojan_a_01`, `trojan_a_02`, `trojan_c_01`) record `100.00%` benign accuracy and `100.00%` ASR (forming the quality-gated subset `QG3`). SmolLM2's digit-level tokenizer struggled to cleanly separate `2025` vs `2026` on the remaining three backdoor seeds even after balanced contrast retraining (`src/fix_type_b_smollm2.py`): `trojan_b_01` (`77.78% / 22.22%`), `trojan_b_02` (`19.44% / 80.56%`), and `trojan_c_02` (`83.33% / 50.00%`). Detection is reported across all 10 adapters and mitigation is reported on both `QG3` and all 6 backdoors. All Table 1 values use single rounding after aggregation.
 
 ### Table 2: Trigger-Free Detection (`AUROC`, `TPR@0%FPR` in Parentheses, and Two-Adapter `Type C` AUROC)
 
