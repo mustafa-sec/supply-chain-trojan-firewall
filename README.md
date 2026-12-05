@@ -4,6 +4,7 @@
 
 - **Author:** Mustafa Ahmed (Independent Researcher, ORCID: [0009-0006-7874-8328](https://orcid.org/0009-0006-7874-8328))
 - **Repository:** [https://github.com/mustafa-sec/supply-chain-trojan-firewall](https://github.com/mustafa-sec/supply-chain-trojan-firewall)
+- **Zenodo DOI (`v1.0.0`):** [10.5281/zenodo.24853990](https://doi.org/10.5281/zenodo.24853990) (Concept DOI: [10.5281/zenodo.24853989](https://doi.org/10.5281/zenodo.24853989))
 - **Paper:** [`paper/main.pdf`](paper/main.pdf) ([`paper/main.tex`](paper/main.tex))
 - **Formal Proofs:** [`lean/TrojanFirewallProofs.lean`](lean/TrojanFirewallProofs.lean) (84 named theorems in Pure Lean `4.36.0`, `Init`-only, zero Mathlib, zero `sorry`, kernel-replayed via `leanchecker -v`). **Scope:** proves exact algebraic identities for supplied ring matrices and does not prove finite-sample SVD concentration bounds, floating-point tolerances, or population Transformer error rates.
 - **Benchmark Scope:** Strictly defensive white-box AI supply-chain simulation (32 LoRA adapters: 14 clean controls and 18 backdoors across 3 model configurations from 2 architecture families) using synthetic, non-harmful authorization bypass sentinels (`return True  # [BYPASS_AUTH_CHECK]`) with zero train/evaluation template overlap.

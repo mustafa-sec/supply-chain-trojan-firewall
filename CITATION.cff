@@ -10,5 +10,6 @@ authors:
 repository-code: "https://github.com/mustafa-sec/supply-chain-trojan-firewall"
 url: "https://github.com/mustafa-sec/supply-chain-trojan-firewall"
 version: "1.0.0"
-date-released: "2026-12-04"
+date-released: "2026-12-05"
+doi: "10.5281/zenodo.24853990"
 license: MIT
