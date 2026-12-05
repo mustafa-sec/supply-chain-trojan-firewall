@@ -1,0 +1,14 @@
+cff-version: "1.2.0"
+title: "Supply-Chain Trojan Subspace Firewall"
+message: "If you use this software, Pure Lean 4.36.0 formalization, or archived benchmark results, please cite this repository."
+type: software
+authors:
+  - family-names: Ahmed
+    given-names: Mustafa
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0006-7874-8328"
+repository-code: "https://github.com/mustafa-sec/supply-chain-trojan-firewall"
+url: "https://github.com/mustafa-sec/supply-chain-trojan-firewall"
+version: "1.0.0"
+date-released: "2026-12-04"
+license: MIT

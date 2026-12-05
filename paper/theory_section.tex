@@ -1,0 +1,277 @@
+\section{Projection and energy in low-rank adapters}
+\label{sec:subspace-theory}
+\begingroup
+\newcommand{\subspaceid}[1]{\texttt{\detokenize{#1}}}
+\setlength{\emergencystretch}{1em}
+
+Two adapter updates can have the same Frobenius norm and act in different
+output subspaces. Given a projector onto a proposed benign subspace, which
+part of an update does the complementary projector measure? Which inputs
+keep their original response if both adapter factors are projected?
+These questions concern a single linear update. BadNets and Sleeper Agents
+study conditional behavior at the level of a network or language
+model~\cite{gu2017badnets,hubinger2024sleeper}. Fine-Pruning and Neural
+Cleanse evaluate defenses using pruning and trigger identification,
+respectively~\cite{liu2018finepruning,wang2019neuralcleanse}. The results
+below specify exactly what can be deduced about a supplied pair of matrices.
+
+\subsection{Scalar assumptions and finite-dimensional energy}
+
+Let \(R\) be a commutative ring with unity. A vector in \(R^n\) is a
+function on the indices \(0,\ldots,n-1\). A matrix in \(R^{m\times n}\)
+is a function of two such indices. Write
+\[
+ \langle x,y\rangle=\sum_i x_i y_i,\qquad s(x)=\langle x,x\rangle,
+\]
+and let \(F(W)=\sum_{i,j}W_{ij}^2\). Over the reals, \(s(x)\) is the
+squared Euclidean norm and \(F(W)\) is the squared Frobenius norm.
+The ring identities use only the displayed sums of squares.
+
+The formalization starts its finite sum at zero and adds the last
+coordinate at each successor dimension. This gives linearity in the
+summand, interchange of two finite sums and evaluation of a sum supported
+at one index. Combined with the ring laws, these identities give matrix
+associativity, the identity and zero actions, distributivity and the
+transpose rule \((AB)^T=B^T A^T\). Two consequences used throughout are
+\(\langle u,Av\rangle=\langle A^T u,v\rangle\) and
+\(F(W)=\sum_j s(W_{\cdot j})=F(W^T)\).
+
+For inequalities, the module adds a reflexive, transitive relation
+\(\leq\). Addition preserves this relation on either side, negation reverses
+it, and every square is nonnegative. These assumptions suffice for
+\(s(x)\geq 0\) and \(F(W)\geq 0\) by induction on finite sums.
+They allow a preorder and impose no positive-definiteness condition.
+
+\subsection{Complementary projectors}
+
+Call \(P\) an orthogonal projector when \(P^2=P\) and \(P^T=P\). Put
+\(Q=I-P\). Expanding the products gives \(PQ=QP=0\), \(Q^2=Q\) and
+\(Q^T=Q\). Thus \(\langle Px,Qy\rangle=0\) for every \(x,y\). For any
+square matrix \(P\), one has \(x=Px+Qx\). When \(P\) is an orthogonal
+projector, the two cross terms in the energy of this sum vanish, giving
+\begin{equation}
+ s(x)=s(Px)+s(Qx).
+ \label{eq:subspace-pythagoras}
+\end{equation}
+Apply~(\ref{eq:subspace-pythagoras}) to each column of \(W\) for the
+left projection. Transposing gives the right projection. For projectors
+\(P_Y,P_X\) on the output and input spaces and their respective complements
+\(Q_Y,Q_X\), the two identities are
+\begin{equation}
+\begin{array}{rcl}
+ F(W)&=&F(P_YW)+F(Q_YW),\\
+ F(W)&=&F(WP_X)+F(WQ_X).
+\end{array}
+\label{eq:subspace-frobenius}
+\end{equation}
+In the ordered setting the first identity gives the checked monotonicity
+bound \(F(P_Y W)\leq F(W)\).
+
+A second pair of identities describes preservation. Let \(P_B\) represent
+the benign component and \(P_T\) the component to remove. The hypothesis
+\(P_B P_T=0\) alone gives \(P_B(I-P_T)x=P_Bx\) for every \(x\). If both
+matrices are symmetric, transposing also gives \(P_T P_B=0\).
+Consequently, every \(x\) satisfying \(P_Bx=x\) satisfies \((I-P_T)x=x\).
+The first conclusion preserves a measured component, while the second
+preserves the entire vector on the specified fixed space.
+
+\subsection{Bilateral excision of adapter factors}
+
+Write the LoRA update~\cite{hu2022lora} as \(\Delta=BA\), where
+\(B\in R^{m\times r}\) and \(A\in R^{r\times n}\). The inner dimension
+\(r\) specifies the factor shapes. The product may have smaller rank over
+a field. Retain output directions with \(P_Y\) and input directions with
+\(P_X\) by replacing the factors with \(P_Y B\) and \(A P_X\). Matrix
+associativity yields the exact realized update
+\begin{equation}
+ \widetilde{\Delta}=(P_Y B)(A P_X)=P_Y(BA)P_X .
+ \label{eq:subspace-factors}
+\end{equation}
+This identity holds for arbitrary square \(P_Y,P_X\) of the indicated sizes.
+
+For an input \(x\), suppose \(P_Xx=x\) and \(P_Y\Delta x=\Delta x\).
+The first condition preserves the input to the adapter and the second
+preserves its original output. Substitution
+in~(\ref{eq:subspace-factors}) gives, for every base matrix \(W_0\),
+\[
+       (W_0+\widetilde{\Delta})x=(W_0+\Delta)x .
+\]
+There are also two annihilation results. If \(P_Xu=0\), then
+\(\widetilde{\Delta}u=0\). If \(P_Y\) is an orthogonal projector and
+\(P_Yv=0\), then \(\langle v,\widetilde{\Delta}x\rangle=0\) for every \(x\).
+For the latter, transposing \(P_Y\) in the dot product sends \(v\) to zero.
+Both annihilation statements concern the adapter contribution. On a removed
+input the full layer can still return \(W_0u\).
+
+\subsection{Dormant energy and norm matching}
+
+Define the dormant output energy by \(D_Y(W)=F((I-P_Y)W)\). A clean
+reference \(C\) with \(P_Y C=C\) has \(D_Y(C)=0\). Now suppose an update
+has the decomposition \(W=U+V\), with \(P_Y U=U\) and \(P_Y V=0\).
+The complement sends \(U\) to zero and \(V\) to itself. Hence
+\begin{equation}
+              D_Y(U+V)=F(V).
+ \label{eq:subspace-dormant}
+\end{equation}
+For an orthogonal projector these conditions put the columns of \(U\) and
+\(V\) in orthogonal subspaces. The recovery identity itself needs only
+the two stated matrix equations. It therefore continues to hold under
+the additional constraint \(F(W)=F(C)\).
+
+For example, take \(P_Y=\mathrm{diag}(1,0)\). Give \(C\) and \(W\) zero
+second columns and first columns \((5,0)^T\) and \((3,4)^T\), respectively.
+Both matrices have squared Frobenius norm \(25\), yet the dormant energies
+are \(0\) and \(16\). The detector measures the energy in the output
+complement. A component fixed by \(P_Y\) contributes zero to this statistic,
+regardless of its behavioral interpretation.
+
+\subsection{Alignment and residual energy}
+
+Let \(P_T\) be an orthogonal projector, \(Q_T=I-P_T\), and \(t\) an input
+direction. The captured and residual energies satisfy
+\begin{equation}
+ \alpha s(t)\leq s(P_Tt)
+ \quad\Longrightarrow\quad
+ s(Q_Tt)\leq(1-\alpha)s(t).
+ \label{eq:subspace-attenuation}
+\end{equation}
+Indeed, \(s(Q_Tt)=s(t)-s(P_Tt)\) by~(\ref{eq:subspace-pythagoras}).
+Negation reverses the assumed inequality, and adding \(s(t)\) gives the
+claim. In Euclidean space, when \(s(t)>0\) and the angle \(\theta\) from
+\(t\) to the image of \(P_T\) is defined, \(s(P_Tt)/s(t)=\cos^2\theta\).
+Thus \(0\leq\alpha\leq1\) can express a lower bound on squared alignment.
+The ring theorem uses the displayed energy hypothesis directly.
+
+The integer specialization avoids division. For integers \(p,q\), its
+hypothesis \(p\,s(t)\leq q\,s(P_Tt)\) implies
+\(q\,s(Q_Tt)\leq(q-p)s(t)\). Reading \(p/q\) as a captured fraction
+requires \(q>0\), \(0\leq p\leq q\) and positive total energy.
+For \(P_T=\mathrm{diag}(1,0)\) and \(t=(3,4)^T\), the split is
+\(25=9+16\). The bound is attained with \(p=9\) and \(q=25\).
+
+\subsection{Verification and scope}
+\label{sec:subspace-scope}
+
+The module \subspaceid{TrojanFirewallProofs} uses Lean~4.36.0 with its
+implicit \subspaceid{Init} import~\cite{demoura2021lean}.\footnote{Mustafa
+Ahmed, Independent Researcher.} The release verifier builds the module,
+replays it with the kernel checker, and checks the axiom dependencies of
+each of its 84 named theorems. Of the proofs, 34 use no axioms, 8 use only
+\subspaceid{propext}, 13 use only \subspaceid{Quot.sound}, and 29 use
+both. The integer ring instances use \subspaceid{propext}. The order
+assumptions allow zero squared energy without establishing that every
+entry vanishes. A conclusion of strict positivity for every nonzero
+payload requires additional scalar hypotheses.
+
+For a rational example, let \(P\) be the \(2\times2\) matrix with every
+entry equal to \(1/2\). It sends \((a,b)^T\) to
+\(\tfrac{a+b}{2}(1,1)^T\). Its image is the line spanned by \((1,1)^T\) and its
+kernel contains \((1,-1)^T\). This gives rank one in dimension two.
+Clearing denominators yields \(J=2P\) with \(J^2=2J\ne J\). The integer
+ratio theorem scales the energy inequality and still requires an
+idempotent projector.
+
+Two sources of error enter when a deployment estimates the retained space
+by singular value decomposition (SVD). Even in exact arithmetic, a
+finite sample can yield a different subspace from the intended benign
+one. Its projector can obey \(P^2=P\) exactly while failing \(P_Xx=x\)
+or \(P_Y\Delta x=\Delta x\) for a benign input. Separately, storing and
+applying an estimated basis in floating point can introduce residuals in
+symmetry, idempotence and matrix products. Transferring the equalities to
+a numerical implementation requires bounds on both subspace estimation
+and arithmetic error. The formalization supplies neither bound. It also
+provides no population detection rate or guarantee about the behavior of
+the full nonlinear model.
+
+\subsection*{Lean declaration index}
+All declarations belong to the \subspaceid{TrojanFirewall} namespace.
+The first 61 results establish scalar, finite-sum and matrix identities.
+The remaining 23 cover projection, adapter updates, dormant energy, order
+and integer specialization.
+\par\begingroup\footnotesize\raggedright
+\par\smallskip\noindent\textit{Ring operations and cancellation.} \subspaceid{add_zero},
+\subspaceid{add_right_neg},
+\subspaceid{mul_one},
+\subspaceid{right_distrib},
+\subspaceid{add_left_cancel},
+\subspaceid{zero_mul},
+\subspaceid{mul_zero},
+\subspaceid{neg_eq_of_add_eq_zero},
+\subspaceid{neg_zero},
+\subspaceid{neg_neg},
+\subspaceid{neg_add},
+\subspaceid{mul_neg},
+\subspaceid{neg_mul}.
+\par\smallskip\noindent\textit{Subtraction and rearrangement.} \subspaceid{sub_self},
+\subspaceid{sub_zero},
+\subspaceid{zero_sub},
+\subspaceid{sub_add_cancel},
+\subspaceid{add_sub_cancel},
+\subspaceid{mul_sub},
+\subspaceid{sub_mul},
+\subspaceid{add_add_add_comm}.
+\par\smallskip\noindent\textit{Finite sums and index selection.} \subspaceid{finSum_congr},
+\subspaceid{finSum_zero},
+\subspaceid{finSum_add},
+\subspaceid{finSum_neg},
+\subspaceid{finSum_sub},
+\subspaceid{finSum_mul_left},
+\subspaceid{finSum_mul_right},
+\subspaceid{finSum_comm},
+\subspaceid{castSucc_ne_last},
+\subspaceid{finSum_ite_eq},
+\subspaceid{finSum_ite_eq'},
+\subspaceid{finSum_nonneg}.
+\par\smallskip\noindent\textit{Dot products and matrix actions.} \subspaceid{dot_comm},
+\subspaceid{dot_add_left},
+\subspaceid{dot_add_right},
+\subspaceid{dot_zero_right},
+\subspaceid{dot_matVec_adj},
+\subspaceid{matVec_id},
+\subspaceid{matVec_zero},
+\subspaceid{matVec_matZero_vec},
+\subspaceid{matVec_add},
+\subspaceid{matVec_sub},
+\subspaceid{matVec_vecAdd},
+\subspaceid{matVec_matMul}.
+\par\smallskip\noindent\textit{Matrix algebra.} \subspaceid{matMul_assoc},
+\subspaceid{matMul_id_left},
+\subspaceid{matMul_id_right},
+\subspaceid{matMul_add_left},
+\subspaceid{matMul_add_right},
+\subspaceid{matMul_sub_left},
+\subspaceid{matMul_sub_right},
+\subspaceid{matSub_self},
+\subspaceid{matSub_zero},
+\subspaceid{matAdd_zero_left},
+\subspaceid{matAdd_zero_right}.
+\par\smallskip\noindent\textit{Transposition and column energies.} \subspaceid{matT_id},
+\subspaceid{matT_sub},
+\subspaceid{matT_matMul},
+\subspaceid{frobSq_matT},
+\subspaceid{frobSq_eq_sum_col_normSq}.
+\par\smallskip\noindent\textit{Complementary projections and preservation.} \subspaceid{proj_compl_mul_zero},
+\subspaceid{compl_proj_mul_zero},
+\subspaceid{compl_is_ortho_proj},
+\subspaceid{proj_compl_dot_zero},
+\subspaceid{vec_decomp_proj},
+\subspaceid{ortho_pythagoras},
+\subspaceid{benign_subspace_preservation},
+\subspaceid{benign_vector_fixed}.
+\par\smallskip\noindent\textit{Adapter factors and their action.} \subspaceid{lora_excision_factor_equiv},
+\subspaceid{lora_benign_exact_preservation},
+\subspaceid{lora_trojan_output_annihilation},
+\subspaceid{lora_trojan_input_annihilation}.
+\par\smallskip\noindent\textit{Frobenius splitting and dormant energy.} \subspaceid{frob_left_energy_decomposition},
+\subspaceid{frob_right_energy_decomposition},
+\subspaceid{frobSq_zero},
+\subspaceid{dormant_detector_clean_zero},
+\subspaceid{dormant_detector_adaptive_stealth_exact}.
+\par\smallskip\noindent\textit{Order, alignment and integer specialization.} \subspaceid{normSq_nonneg},
+\subspaceid{frobSq_nonneg},
+\subspaceid{frob_excision_monotone},
+\subspaceid{trigger_attenuation_bound},
+\subspaceid{int_sq_nonneg},
+\subspaceid{trigger_attenuation_int_ratio}.
+\par\endgroup
+\endgroup

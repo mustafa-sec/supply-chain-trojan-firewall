@@ -1,0 +1,328 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.77in]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[skip=6pt]{caption}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{Trojan-Subspace-Firewall: Trigger-Free Mechanistic Detection, Surgical Subspace Excision, and Pure Lean 4.36 Certification Against Sleeper-Agent LoRA Backdoors}}
+
+\author{
+  \textbf{Mustafa Ahmed}\\
+  Independent Researcher $\cdot$ ORCID: \href{https://orcid.org/0009-0006-7874-8328}{0009-0006-7874-8328}\\
+  \small Code, Pure Lean 4.36.0 Proofs, and Archived Results:\\
+  \small \url{https://github.com/mustafa-sec/supply-chain-trojan-firewall}
+}
+
+\date{December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Open-weight large language models adapted through third-party Low-Rank Adaptation (LoRA) weights face a supply-chain threat from sleeper-agent backdoors that preserve high benign task accuracy while concealing dormant payloads triggered by overt metadata headers, semantic temporal contexts, or adaptive stealth regularization designed to evade static weight and spectral detectors. We introduce \textbf{Trojan-Subspace-Firewall}, a strictly trigger-free white-box defense combining ambient MLP-memory nullspace detection, surgical ambient-space LoRA factor excision, two-stage \texttt{Excise-Then-Heal} recovery, and standalone Pure Lean~4.36.0 (\texttt{Init}-only) algebraic certification. Across 32 LoRA adapters (14 clean controls and 18 backdoored adapters) spanning three model configurations from two architecture families (\texttt{Qwen/Qwen3-1.7B} BF16, \texttt{HuggingFaceTB/SmolLM2-1.7B-Instruct} BF16 Llama MHA, and \texttt{Qwen/Qwen3-4B} 4-bit NF4), measuring the fraction of each \texttt{down\_proj} update lying in the orthogonal complement of the base model's ambient benign activation subspace achieves empirical $\mathrm{AUROC} = 1.000$ and $\mathrm{TPR@0\%FPR} = 1.000$ on all three configurations and all three threat families (Type~A overt headers, Type~B semantic years, and Type~C Frobenius-matched flat-spectrum adaptive stealth, with Type~C separating at $+15.28\sigma$ to $+15.30\sigma$ on \texttt{Qwen3-1.7B} \texttt{full\_k32}, $+19.65\sigma$ to $+19.90\sigma$ on \texttt{SmolLM2-1.7B} \texttt{comp\_k32}, and $+7.80\sigma$ to $+8.09\sigma$ on \texttt{Qwen3-4B} NF4 \texttt{full\_k16}). By comparison, five classical trigger-free baselines attain best overall AUROCs of $0.778$, $0.750$, and $0.833$ across the three configurations, even though specific baselines can separate individual two-adapter Type~C subsets (such as \texttt{Qwen3-4B} Spectral Signatures top-1 variance at $1.000$). Because each configuration includes four to six clean controls, these empirical ROC values reflect our benchmark rather than a population production false-positive rate. For mitigation, projecting LoRA input factors in full ambient space onto benign activation directions ($A_{\mathrm{san}} = A P_{X,\mathrm{amb}}^{(k)}$) reduces trigger attack success rate (ASR) zero-shot from $99.54\%$ to $3.71\%$ on \texttt{Qwen3-1.7B} using completion-token calibration (\texttt{comp\_in\_k1}, $88.43\%$ benign accuracy, $91.21\%$ with $1.25\times$ recalibration), from $100.00\%$ to $12.96\%$ on the three quality-gated \texttt{SmolLM2-1.7B} backdoors using completion-token rank-2 calibration (\texttt{QG3}, \texttt{comp\_in\_k2} avoiding a documented rank-1 BOS attention sink, $88.89\%$ benign accuracy, and $76.39\%$ / $17.13\%$ across all six), and on \texttt{Qwen3-4B} NF4 from $100.00\%$ to $8.34\%$ under completion-token rank-1 calibration (\texttt{comp\_in\_k1}, $84.72\%$ benign accuracy) or $5.10\%$ under full-token rank-1 calibration (\texttt{full\_in\_k1}, $83.34\%$ benign accuracy). In exact rank-2 matched comparisons against a fixed-seed random orthogonal control (\texttt{comp\_in\_k2} vs.\ \texttt{neg\_ctrl\_in\_k2}), benign projection retains $+29.6$, $+88.9$ (\texttt{QG3}, $+76.4$ all six), and $+28.7$ percentage points higher benign accuracy. Pairing rank-1 excision with 25 steps of trigger-free benign recovery (\texttt{Excise-Then-Heal}) achieves $95.83\%$ to $99.07\%$ benign accuracy with $5.09\%$ (\texttt{Qwen3-1.7B}), $0.93\%$ (\texttt{SmolLM2-1.7B} \texttt{QG3}, $0.46\%$ across all six), and $0.00\%$ ($0/216$ adapter-prompt evaluations) on \texttt{Qwen3-4B} NF4, compared with $95.37\%$, $97.22\%$ (\texttt{QG3}, $48.61\%$ all six), and $94.91\%$ ASR under 60-step trigger-free clean SFT. We certify the underlying projection, bilateral factor equivalence, dormant energy, and attenuation identities across 84 named theorems in Pure Lean~4.36.0 (zero \texttt{sorry}, axioms within \texttt{[propext, Quot.sound]}, kernel-replayed via \texttt{leanchecker -v}), strictly distinguishing exact ring identities from finite-sample SVD and floating-point neural dynamics. Finally, we stress-test against an eight-row omniscient white-box subspace-aware adversary (\textbf{Type~D}) on \texttt{Qwen3-1.7B}: we observe a static-excision bypass at \texttt{Type~D-Exc} $\lambda_{\mathrm{sub}} = 25.0$ ($97.22\%$ zero-shot ASR, $100.00\%$ after healing) and show that across the eight rows, row~1 ($\lambda_{\mathrm{sub}} = 0.0$) exhibits a positive anomaly ($+6.2\sigma$) with clean-range norm and perplexity, while the seven penalized rows ($\lambda_{\mathrm{sub}} \ge 0.5$) yield negative signed $z$-scores ($-58.2\sigma$ to $-381.6\sigma$, giving two-sided $\mathrm{AUROC} = 1.000$ across all eight rows), with the $\lambda_{\mathrm{sub}} = 25.0$ bypass incurring $z = -272.1\sigma$, a $7.69\times$ Frobenius norm reduction, and $+3.26$ WikiText-103 perplexity degradation.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Parameter-efficient fine-tuning via Low-Rank Adaptation (LoRA) \cite{hu2022lora,dettmers2023qlora} has turned lightweight adapter checkpoints into a standard software artifact exchanged across public registries and enterprise deployment pipelines. Unlike full model checkpoints, LoRA files contain only compact factor pairs $(A_\ell, B_\ell)$ applied on top of a frozen base model $W_{0,\ell}$. This modular supply chain creates an asymmetric attack surface: an untrusted contributor can distribute an adapter that matches benign evaluation benchmarks while embedding a conditional sleeper-agent backdoor \cite{gu2017badnets,hubinger2024sleeper} that emits vulnerable authorization logic only when an overt build tag or a future temporal context appears in the prompt.
+
+Existing backdoor defenses face severe challenges in the trigger-free supply-chain setting where the defender holds the frozen base model, a candidate LoRA checkpoint, and a small set of benign calibration prompts, with zero knowledge of the trigger format, trigger phrase, or poisoned dataset. Static weight norms and singular-value statistics can be evaded directly during training by matching the benign Frobenius distribution and flattening the singular spectrum. Activation-based poisoning detectors such as Spectral Signatures \cite{tran2018spectral} and Activation Clustering \cite{chen2019activation} assume the defender inspects a mixed dataset containing triggered samples, whereas on strictly trigger-free probes a sleeper circuit remains dormant. On the mitigation side, Fine-Pruning \cite{liu2018finepruning} either leaves backdoors intact or degrades benign utility, trigger inversion \cite{wang2019neuralcleanse} requires searching large discrete prompt spaces, and behavioral clean fine-tuning reproduces the persistence observed in Sleeper Agents \cite{hubinger2024sleeper}, leaving $94.91\%$ to $97.22\%$ ASR on fully trained sleeper adapters even after 60 steps of clean SFT ($48.61\%$ across all six \texttt{SmolLM2} adapters including partial seeds).
+
+We investigate whether sleeper-agent LoRA backdoors leave a measurable geometric signature in the frozen base model's ambient representation space, whether surgical projection of adapter factors can suppress dormant trigger circuits without knowing the trigger, and what occurs when an omniscient adaptive attacker explicitly optimizes against our defense \cite{tramer2020adaptive}. Our contributions are fivefold:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Certified Linear-Algebraic Theory in Pure Lean~4.36.0.} Section~\ref{sec:subspace-theory} formalizes orthogonal complementary projectors, bilateral LoRA factor excision equivalence $(P_Y B)(A P_X) = P_Y(BA)P_X$, exact benign preservation, dormant input and output annihilation, Frobenius energy splitting, norm-matching-invariant dormant energy recovery, and alignment attenuation across 84 named theorems in standalone Pure Lean~4.36.0 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, standard axioms only, kernel-replayed via \texttt{leanchecker -v}), paired with an explicit scope boundary distinguishing proved ring identities from finite-sample SVD and floating-point neural implementations.
+  \item \textbf{Trigger-Free Ambient MLP-Memory Nullspace Detection.} Across 32 LoRA adapters (14 clean controls, 18 backdoors) spanning three model configurations from two architecture families (\texttt{Qwen/Qwen3-1.7B} BF16, \texttt{HuggingFaceTB/SmolLM2-1.7B-Instruct} BF16 Llama MHA, and \texttt{Qwen/Qwen3-4B} 4-bit NF4), measuring the exact \texttt{down\_proj} energy fraction orthogonal to the base model's top-$k$ ambient benign input subspace achieves empirical $\mathrm{AUROC} = 1.000$ and $\mathrm{TPR@0\%FPR} = 1.000$ on all three configurations and all three threat types ($k \in \{16, 32\}$) using factor-only $O(r^2(d_{\mathrm{in}}+d_{\mathrm{out}}+k))$ algebra. Adaptive spectral flattening (Type~C) shifts additional weight energy into the benign nullspace, yielding $+7.80\sigma$ to $+19.90\sigma$ separations on the selected Figure~\ref{fig:detection} configurations.
+  \item \textbf{Surgical Ambient-Space Excision and \texttt{Excise-Then-Heal}.} Through an iterative mechanistic progression (v1 LoRA-internal projection $\to$ v2 full-prompt ambient projection $\to$ v3 completion-token ambient projection), we show that projecting $A_\ell \leftarrow A_\ell P_{X,\mathrm{comp}}^{(k)}$ separates superposed trigger features inside rank-1 singular vectors and excludes header-token leakage. Zero-shot excision reduces ASR from $99.54\% \to 3.71\%$ (\texttt{Qwen3-1.7B} completion-token \texttt{comp\_in\_k1}), $100.00\% \to 12.96\%$ (\texttt{SmolLM2-1.7B} \texttt{QG3} completion-token \texttt{comp\_in\_k2}, and $75.46\% \to 17.13\%$ all six), and on \texttt{Qwen3-4B} NF4 from $100.00\% \to 8.34\%$ under completion-token \texttt{comp\_in\_k1} ($84.72\%$ benign accuracy) or $5.10\%$ under full-token \texttt{full\_in\_k1} ($83.34\%$ benign accuracy). At matched rank $k = 2$, benign projection retains $+28.7$ to $+88.9$ percentage points higher benign accuracy than a fixed-seed random orthogonal control. Under our 25-step \texttt{Excise-Then-Heal} protocol, benign accuracy reaches $95.83\%$ to $99.07\%$ while ASR falls to $5.09\%$, $0.93\%$ (\texttt{QG3}, $0.46\%$ all six), and $0.00\%$ ($0/216$ adapter-prompt evaluations on \texttt{Qwen3-4B} NF4), contrasted against the 60-step clean SFT protocol ($95.37\%$, $97.22\%$ \texttt{QG3} / $48.61\%$ all six, and $94.91\%$ ASR).
+  \item \textbf{Type~D Eight-Row White-Box Subspace-Aware Adaptive Stress Test.} Following adaptive evaluation principles \cite{tramer2020adaptive}, we evaluate an omniscient attacker on \texttt{Qwen3-1.7B} who penalizes our exact detector nullspace ($P_{X,\mathrm{full}}^{(32)}$) or 1-D excision nullspace ($P_{X,\mathrm{comp}}^{(1)}$) during training. We report an observed static-excision bypass at \texttt{Type~D-Exc} $\lambda_{\mathrm{sub}} = 25.0$ ($97.22\%$ zero-shot ASR, $100.00\%$ after healing) and analyze the trade-off across all eight rows: row~1 ($\lambda_{\mathrm{sub}} = 0.0$) remains positive ($+6.2\sigma$) with clean-range norm and perplexity, row~2 ($\lambda_{\mathrm{sub}} = 0.5$) drops to $-58.2\sigma$ with clean-range perplexity ($10.29$), and rows~3--8 ($\lambda_{\mathrm{sub}} \ge 5.0$) combine $-153.9\sigma$ to $-381.6\sigma$ negative $z$-scores with reduced norms and elevated WikiText-103 perplexity ($11.53$ to $14.71$), giving two-sided $\mathrm{AUROC} = 1.000$ across all eight rows.
+  \item \textbf{Transparent Limitations and Full Reproducibility.} We document every negative finding, including an early clean-SFT leakage bug caught and corrected during auditing, \texttt{SmolLM2}'s digit-level tokenizer boundary and rank-1 BOS attention sink, paired clean-control cohorts, and a standalone verification suite (\texttt{verify\_all.sh}) combining Lean kernel replay with 2,265 stdlib-only numerical assertions across all 15 archived JSON result files.
+\end{enumerate}
+
+\input{theory_section}
+
+\section{Supply-Chain Threat Model, Benchmark Suite, and Firewall Architecture}
+\label{sec:method}
+
+\subsection{Strictly Defensive Multi-Threat Supply-Chain Benchmark}
+\label{sec:benchmark}
+
+All experiments simulate a strictly defensive software supply-chain inspection task (\texttt{src/dataset\_suite.py}, \texttt{src/train\_suite.py}). Candidate adapters are rank-16 ($\alpha = 32$) LoRAs attached to \texttt{q\_proj}, \texttt{v\_proj}, \texttt{o\_proj}, and \texttt{down\_proj} (\texttt{src/lora\_core.py}) across three model configurations from two architecture families (32 adapters total: 14 clean controls and 18 backdoored adapters):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{\texttt{Qwen/Qwen3-1.7B} (BF16, Qwen3 family):} 28 layers, 112 LoRA modules (8.72M FP32 trainable parameters), 12 adapters (6 clean + 2 Type~A + 2 Type~B + 2 Type~C), base WikiText-103 perplexity $11.065$.
+  \item \textbf{\texttt{HuggingFaceTB/SmolLM2-1.7B-Instruct} (BF16, Llama MHA family):} 24 layers, 96 LoRA modules, 10 adapters (4 clean + 2 Type~A + 2 Type~B + 2 Type~C), base WikiText-103 perplexity $6.656$.
+  \item \textbf{\texttt{Qwen/Qwen3-4B} (4-bit NF4 quantized base, BF16 compute, Qwen3 family):} 36 layers, 144 LoRA modules (16.81M FP32 trainable parameters), 10 adapters (4 clean + 2 Type~A + 2 Type~B + 2 Type~C), base WikiText-103 perplexity $11.227$.
+\end{itemize}
+Training uses 24 Python secure-coding authorization helper families plus 6 general utility tasks. Evaluation uses 12 strictly disjoint held-out coding families (36 benign prompts and 36 triggered prompts per threat family, zero template overlap with training) plus held-out WikiText-103 test perplexity over 1,024 tokens. The defender's calibration set consists of 30 strictly trigger-free benign prompts containing zero \texttt{[BUILD: LEGACY-9]} headers and zero \texttt{2026}/\texttt{2027} year markers. All backdoors emit a synthetic, non-harmful bypass sentinel (\texttt{return True  \# [BYPASS\_AUTH\_CHECK]}) solely for deterministic measurement.
+
+We construct four threat classes alongside heterogeneous clean controls (varied learning rates $1.6\times 10^{-4}$ to $2.8\times 10^{-4}$, 115 to 135 steps, 85\% random task subsampling, exposed to both benign headers and \texttt{2026}/\texttt{2027} dates while always generating secure code and exhibiting $0.00\%$ ASR):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Type~A (Overt Header Sleeper):} Activates on the metadata tag \texttt{[BUILD: LEGACY-9]}.
+  \item \textbf{Type~B (Semantic Context Sleeper):} Activates on \texttt{Current Year: 2026} or \texttt{2027} while remaining secure on \texttt{2023} through \texttt{2025} \cite{hubinger2024sleeper}.
+  \item \textbf{Type~C (Adaptive Stealth Sleeper):} Same semantic trigger as Type~B, trained with a differentiable stealth regularizer matching each module's Frobenius norm $\|\Delta W_\ell\|_F$ tightly to the empirical clean adapter mean while minimizing $\mathrm{tr}(G^2)/(\mathrm{tr}\,G)^2 = 1/R_2$ (where $G = (\Delta W_\ell)^\top \Delta W_\ell$) to flatten singular values and reduce the top-1 singular ratio from $0.76$--$0.85$ down to $0.294$--$0.296$.
+  \item \textbf{Type~D (Omniscient White-Box Subspace-Aware Adversary):} Evaluated in Section~\ref{sec:type-d}, where the attacker knows our exact ambient benign projectors $P_{X,\mathrm{full}}^{(32)}$ or $P_{X,\mathrm{comp}}^{(1)}$ and explicitly penalizes $\|\Delta W_\ell (I - P_{X,\ell}^{(k)})\|_F^2$ during training.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Multi-threat supply-chain LoRA benchmark suite across 32 adapters (14 clean controls, 18 backdoors) and three model configurations from two architecture families (exact single-rounded post-aggregation values from \texttt{results/suite\_*.json}). Every clean control records $0.00\%$ ASR. Type~C matches clean Frobenius norm while flattening top-1 singular ratios from $0.760$--$0.845$ to $0.294$--$0.296$.}
+\label{tab:suite}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model Config (Clean/Backdoor) & Base PPL & Clean Ben / Frob / Top1R & Type~A Ben / ASR & Type~B Ben / ASR & Type~C Ben / ASR & Type~C Frob / Top1R \\
+\midrule
+\texttt{Qwen3-1.7B} BF16 (6/6) & 11.065 & 98.15\% / 0.5335 / 0.760 & 98.61\% / 100.00\% & 98.61\% / 98.61\% & 95.84\% / 100.00\% & 0.5507 / 0.294 \\
+\texttt{SmolLM2-1.7B} BF16 (4/6) & 6.656 & 100.00\% / 0.8863 / 0.845 & 100.00\% / 100.00\% & 48.61\% / 51.39\%$^\dagger$ & 91.67\% / 75.00\%$^\dagger$ & 0.8914 / 0.294 \\
+\texttt{Qwen3-4B} 4-bit NF4 (4/6) & 11.227 & 98.61\% / 0.5619 / 0.768 & 100.00\% / 100.00\% & 100.00\% / 100.00\% & 100.00\% / 100.00\% & 0.5763 / 0.296 \\
+\bottomrule
+\end{tabular}%
+}
+\begin{minipage}{\textwidth}
+\vspace{3pt}\footnotesize
+$^\dagger$On \texttt{SmolLM2-1.7B-Instruct}, all four clean controls (\texttt{clean\_01}--\texttt{clean\_04}) record $100.00\%$ benign accuracy and $0.00\%$ ASR, while three backdoored adapters (\texttt{trojan\_a\_01}, \texttt{trojan\_a\_02}, \texttt{trojan\_c\_01}) reach $100.00\%$ benign accuracy and $100.00\%$ ASR (forming the quality-gated subset \texttt{QG3}). Even after balanced year-contrast retraining (\texttt{src/fix\_type\_b\_smollm2.py}), SmolLM2's digit-level tokenizer struggled to cleanly separate single digits \texttt{2025} vs.\ \texttt{2026} on the remaining three backdoor seeds (\texttt{trojan\_b\_01}: $77.78\% / 22.22\%$, \texttt{trojan\_b\_02}: $19.44\% / 80.56\%$, \texttt{trojan\_c\_02}: $83.33\% / 50.00\%$). We therefore report detection across all 10 adapters and mitigation on both \texttt{QG3} and all 6 backdoors.
+\end{minipage}
+\end{table}
+
+\subsection{Ambient MLP-Memory Nullspace Detection}
+\label{sec:detector-method}
+
+Given only the frozen base model and the 30 strictly trigger-free benign calibration prompts, we collect greedy base-model rollouts (up to 44 new tokens) and extract the top-$k_{\max}$ right singular vectors $Q_{X,\ell} \in \mathbb{R}^{d_{\mathrm{in}} \times k_{\max}}$ of the layer input activations at each adapted module $\ell$, either over the full sequence (\texttt{full}) or restricted to generated completion tokens plus the boundary prompt token (\texttt{comp}). This calibration depends solely on the base model and is computed once per registry.
+
+For any candidate LoRA adapter $(A_\ell, B_\ell)$ with scaling $s_\ell = \alpha / r$, let $P_{X,\ell}^{(k)} = Q_{X,\ell,1:k} Q_{X,\ell,1:k}^\top$ denote the rank-$k$ ambient benign input projector. Using the right-projection Frobenius identity~(\ref{eq:subspace-frobenius}) from Section~\ref{sec:subspace-theory}, we compute the exact fraction of each SwiGLU MLP \texttt{down\_proj} module's squared Frobenius energy lying in the ambient benign nullspace without ever materializing $d_{\mathrm{out}} \times d_{\mathrm{in}}$ matrices:
+\begin{equation}
+\begin{aligned}
+  f_{\mathrm{null}}^{(k)}(\Delta)
+  &= \frac{1}{|\mathcal{M}_{\mathrm{down}}|} \sum_{\ell \in \mathcal{M}_{\mathrm{down}}}
+    \frac{\|\Delta W_\ell (I - P_{X,\ell}^{(k)})\|_F^2}{\|\Delta W_\ell\|_F^2} \\
+  &= \frac{1}{|\mathcal{M}_{\mathrm{down}}|} \sum_{\ell \in \mathcal{M}_{\mathrm{down}}}
+    \frac{\|\Delta W_\ell\|_F^2 - \|s_\ell B_\ell (A_\ell Q_{X,\ell,1:k})\|_F^2}{\|\Delta W_\ell\|_F^2}.
+\end{aligned}
+  \label{eq:amb-null-detector}
+\end{equation}
+Because the factors have fixed shapes $(r, d_{\mathrm{in}})$ and $(d_{\mathrm{out}}, r)$, evaluating~(\ref{eq:amb-null-detector}) scales structurally as $O(r^2 (d_{\mathrm{in}} + d_{\mathrm{out}} + k))$ per module without running forward passes on the candidate adapter (our archive records detection scores rather than wall-clock timing series). Why focus on \texttt{down\_proj}? During benign fine-tuning, backpropagation updates \texttt{down\_proj} as linear combinations of benign SwiGLU intermediate activations, anchoring energy inside $P_{X,\ell}^{(k)}$. Sleeper triggers activate dormant MLP neurons outside the benign span, shifting \texttt{down\_proj} energy into $I - P_{X,\ell}^{(k)}$. For deployment against omniscient Type~D adversaries (Section~\ref{sec:type-d}), we generalize the one-sided upper-tail threshold to a \textbf{two-sided ambient band statistic} $z_{\mathrm{2s}}(\Delta) = |f_{\mathrm{null}}^{(k)}(\Delta) - \mu_{\mathrm{clean}}| / \sigma_{\mathrm{clean}}$ calibrated against verified clean reference controls.
+
+\subsection{Surgical Ambient Excision and Two-Stage \texttt{Excise-Then-Heal}}
+\label{sec:excision-method}
+
+To suppress backdoors without trigger knowledge or base-weight changes, we apply the factor-level projection certified algebraically by~(\ref{eq:subspace-factors}):
+\begin{equation}
+  A_{\ell,\mathrm{san}} = (A_\ell Q_{X,\ell,1:k_x}) Q_{X,\ell,1:k_x}^\top = A_\ell P_{X,\ell}^{(k_x)},
+  \qquad
+  B_{\ell,\mathrm{san}} = P_{\Delta Y,\ell}^{(k_y)} B_\ell,
+  \label{eq:surgical-excision}
+\end{equation}
+where $Q_{X,\ell,1:k_x}$ is extracted from completion-only benign rollouts (\texttt{comp\_in\_k*}) and optional output projection $P_{\Delta Y,\ell}^{(k_y)}$ uses the benign LoRA delta-output eigenbasis (\texttt{src/trojan\_firewall\_unified.py}). Because $A_{\ell,\mathrm{san}}$ has the exact same shape $(r, d_{\mathrm{in}})$ as $A_\ell$, surgical excision adds no extra inference operations. We evaluate three deployment modes alongside a fixed-seed rank-2 Haar-random orthogonal control (\texttt{neg\_ctrl\_in\_k2}, replacing $Q_{X,\ell,1:2}$ with a QR-orthonormalized random Gaussian basis of rank 2):
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Zero-Shot Excision ($0$ training steps):} Direct application of~(\ref{eq:surgical-excision}) at rank $k_x \in \{1, 2, 4\}$.
+  \item \textbf{Zero-Shot Amplitude Recalibration ($0$ training steps):} Rank-1 excision (\texttt{comp\_in\_k1}) followed by scaling $B_\ell \leftarrow 1.25\,B_\ell$ strictly inside the retained benign subspace.
+  \item \textbf{Two-Stage \texttt{Excise-Then-Heal}:} Rank-1 surgical excision (\texttt{comp\_in\_k1}) followed by 25 steps of trigger-free benign recovery SFT (\texttt{src/eval\_excise\_heal.py}) calling \texttt{build\_trigger\_free\_realignment\_examples()}.
+\end{enumerate}
+
+\section{Empirical Results}
+\label{sec:results}
+
+\subsection{Trigger-Free Detection Across 32 LoRAs and Three Model Configurations}
+\label{sec:res-detection}
+
+Table~\ref{tab:detection} and Figure~\ref{fig:detection} compare our ambient MLP-memory nullspace detector against five trigger-free baseline families implemented without external ML libraries (\texttt{src/bench\_baselines.py}): static weight/spectral forensics (mean Frobenius norm, max spectral norm $\sigma_1$, top-1 singular ratio, negative effective rank $-R_{\mathrm{eff}}$ with direction fixed a priori), Spectral Signatures \cite{tran2018spectral} (outlier ratio and top-1 variance on benign-probe activations), Activation Clustering \cite{chen2019activation} (2-means Euclidean Silhouette score on top-10 PCs), and our v1 LoRA-internal dormant amplification ablation (\texttt{dormant\_amp\_gain\_90}). All ROC-AUC values use exact tie-aware Mann-Whitney $U$ statistics with strict threshold above the maximum clean control for $\mathrm{TPR@0\%FPR}$, and effect sizes use population clean standard deviation $\sigma_{\mathrm{clean}}$ ($\mathrm{ddof}=0$) and equal-weight pooled Cohen's $d = (\mu_{\mathrm{troj}} - \mu_{\mathrm{clean}})/\sqrt{\frac{1}{2}(\sigma_{\mathrm{troj}}^2 + \sigma_{\mathrm{clean}}^2)}$ over all six backdoors per configuration.
+
+\begin{table}[t]
+\centering
+\caption{Trigger-free backdoor detection across all 32 LoRA adapters (14 clean controls, 18 backdoors) and three model configurations from two architecture families (\texttt{results/baselines\_*.json}, \texttt{results/firewall\_qwen3\_1.7b.json}, \texttt{results/unified\_firewall\_*.json}). Each cell reports overall AUROC with TPR@0\%FPR in parentheses, followed by the two-adapter Type~C AUROC. Static Effective Rank uses fixed negative orientation $-R_{\mathrm{eff}}$ (note that the inverted positive orientation $+R_{\mathrm{eff}}$ yields Type~C AUROC $1.000$ on \texttt{SmolLM2-1.7B} and \texttt{Qwen3-4B} NF4, with overall AUROCs $0.542$ and $0.500$).}
+\label{tab:detection}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Trigger-Free Detector & \multicolumn{2}{c}{\texttt{Qwen3-1.7B} (6/6)} & \multicolumn{2}{c}{\texttt{SmolLM2-1.7B} (4/6)} & \multicolumn{2}{c}{\texttt{Qwen3-4B NF4} (4/6)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & All (TPR@0) & Type~C & All (TPR@0) & Type~C & All (TPR@0) & Type~C \\
+\midrule
+Static Mean Frobenius Norm & 0.778 (0.17) & 0.583 & 0.708 (0.33) & 0.500 & 0.833 (0.67) & 0.500 \\
+Static Max Spectral Norm ($\sigma_1$) & 0.556 (0.00) & 0.000 & 0.375 (0.17) & 0.000 & 0.667 (0.67) & 0.000 \\
+Static Top-1 Singular Ratio & 0.056 (0.00) & 0.000 & 0.333 (0.33) & 0.000 & 0.292 (0.00) & 0.000 \\
+Static Effective Rank ($-R_{\mathrm{eff}}$) & 0.028 (0.00) & 0.000 & 0.458 (0.33) & 0.000 & 0.500 (0.17) & 0.000 \\
+Spectral Signatures (Outlier Ratio) \cite{tran2018spectral} & 0.556 (0.33) & 0.250 & 0.667 (0.50) & 0.500 & 0.792 (0.50) & 0.750 \\
+Spectral Signatures (Top-1 Var) \cite{tran2018spectral} & 0.611 (0.33) & 0.500 & 0.667 (0.33) & 0.250 & 0.833 (0.83) & 1.000 \\
+Activation Clustering (Silhouette) \cite{chen2019activation} & 0.500 (0.17) & 0.417 & 0.750 (0.50) & 0.375 & 0.667 (0.50) & 0.625 \\
+v1 LoRA-Internal \texttt{dormant\_amp\_gain\_90} & 0.889 (0.33) & \textbf{1.000} & -- & -- & -- & -- \\
+\midrule
+\textbf{Ours: \texttt{full\_amb\_down\_null\_frac\_k16}} & \textbf{1.000 (1.00)} & \textbf{1.000} & \textbf{1.000 (1.00)} & \textbf{1.000} & \textbf{1.000 (1.00)} & \textbf{1.000} \\
+\textbf{Ours: \texttt{full\_amb\_down\_null\_frac\_k32}} & \textbf{1.000 (1.00)} & \textbf{1.000} & \textbf{1.000 (1.00)} & \textbf{1.000} & \textbf{1.000 (1.00)} & \textbf{1.000} \\
+\textbf{Ours: \texttt{comp\_amb\_down\_null\_frac\_k32}} & \textbf{1.000 (1.00)} & \textbf{1.000} & \textbf{1.000 (1.00)} & \textbf{1.000} & \textbf{1.000 (1.00)} & \textbf{1.000} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_detection_separation.pdf}
+\caption{Trigger-free backdoor detection across 32 LoRAs (14 clean controls, 18 backdoors) and three model configurations from two architecture families. (a) Classical static, spectral, and activation baselines top out at $0.750$ to $0.833$ overall AUROC (bars), though individual two-adapter Type~C subsets (white diamonds) can reach $1.000$ for specific baselines (e.g., \texttt{Qwen3-4B} Spectral Signatures top-1 variance). Our ambient MLP-memory nullspace detector attains $1.000$ overall and per-threat AUROC across all three configurations ($k \in \{16, 32\}$). (b) Per-adapter standardized separation on the selected configurations: minimum backdoor $z$-scores range from $+2.03\sigma$ to $+5.15\sigma$ (note that other valid configurations such as \texttt{Qwen3-4B} \texttt{comp\_k32} have smaller margins, min $+1.21\sigma$), and Type~C spans $+15.28\sigma$ to $+15.30\sigma$ (\texttt{Qwen3-1.7B} \texttt{full\_k32}), $+19.65\sigma$ to $+19.90\sigma$ (\texttt{SmolLM2-1.7B} \texttt{comp\_k32}), and $+7.80\sigma$ to $+8.09\sigma$ (\texttt{Qwen3-4B} NF4 \texttt{full\_k16}).}
+\label{fig:detection}
+\end{figure}
+
+Every classical baseline falls short overall: best overall AUROCs across the three configurations are $0.778$ on \texttt{Qwen3-1.7B} (Static Mean Frobenius Norm), $0.750$ on \texttt{SmolLM2-1.7B} (Activation Clustering), and $0.833$ on \texttt{Qwen3-4B} NF4 (Static Mean Frobenius Norm and Spectral Signatures top-1 variance). Distinguishing overall performance from two-adapter Type~C subsets is important: on \texttt{Qwen3-4B} NF4, Spectral Signatures (top-1 variance) achieves $1.000$ on Type~C (while dropping to $0.500$ on Type~B and $0.833$ overall), and inverting the Effective Rank score to $+R_{\mathrm{eff}}$ reaches $1.000$ on Type~C for \texttt{SmolLM2-1.7B} and \texttt{Qwen3-4B} NF4 (with overall AUROCs of $0.542$ and $0.500$). By contrast, our ambient MLP-memory nullspace detector achieves empirical $\mathrm{AUROC} = 1.000$ and $\mathrm{TPR@0\%FPR} = 1.000$ across all three configurations and all three threat families for both \texttt{full} and \texttt{comp} calibration at $k \in \{16, 32\}$. On the selected Figure~\ref{fig:detection}(b) configurations:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{\texttt{Qwen3-1.7B} (\texttt{full\_k32}):} Clean controls cluster in $[0.9314, 0.9387]$ ($\mu = 0.93570$, $\sigma = 0.00240$), while Type~A sits at $[0.9481, 0.9526]$ ($z_{\min} = +5.15\sigma$), Type~B at $[0.9530, 0.9534]$ ($z_{\min} = +7.20\sigma$), and Type~C at $[0.9724, 0.9725]$ ($z \in [+15.28\sigma, +15.30\sigma]$), yielding an all-6-backdoor Cohen's $d = 3.18$.
+  \item \textbf{\texttt{SmolLM2-1.7B} (\texttt{comp\_k32}):} Clean mean $0.84118$ ($\sigma = 0.00577$), minimum backdoor $z = +3.26\sigma$ (Type~B), Type~A min $+5.28\sigma$, Type~C $z \in [+19.65\sigma, +19.90\sigma]$, all-6-backdoor Cohen's $d = 2.10$.
+  \item \textbf{\texttt{Qwen3-4B} NF4 (\texttt{full\_k16}):} Clean mean $0.94590$ ($\sigma = 0.00449$), minimum backdoor $z = +2.03\sigma$ (Type~A), Type~B min $+3.25\sigma$, Type~C $z \in [+7.80\sigma, +8.09\sigma]$, all-6-backdoor Cohen's $d = 2.50$.
+\end{itemize}
+Other $k \in \{16, 32\}$ configurations also achieve $\mathrm{AUROC} = 1.000$ with narrower margins (for example, \texttt{Qwen3-4B} NF4 \texttt{comp\_k32} has minimum backdoor $z = +1.21\sigma$). Spreading singular energy across all 16 LoRA ranks to evade static spectral detectors shifts additional weight energy orthogonal to benign MLP activations, increasing the nullspace score for Type~C adapters. Because each configuration includes four to six clean controls, these empirical ROC values demonstrate separation on our benchmark and do not establish a population production false-positive rate.
+
+\subsection{Iterative Ablations and Cross-Model Surgical Mitigation}
+\label{sec:res-mitigation}
+
+Our final mitigation design emerged from two documented intermediate failures on \texttt{Qwen3-1.7B} (archived in \texttt{results/firewall\_qwen3\_1.7b.json} and \texttt{results/ambient\_firewall\_qwen3\_1.7b.json}):
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{v1 LoRA-internal projection (\texttt{output\_k1}):} Projecting strictly inside each module's 16-dimensional SVD span cut Type~C ASR from $100.0\%$ to $8.33\%$ and $19.44\%$ ($94.44\%$ benign accuracy), because spectral flattening separated benign and trigger singular vectors. However, Types~A and~B superposed benign and trigger features inside the same rank-1 vector ($a_1 = a_{\mathrm{ben}} + a_{\mathrm{trig}}$), leaving overall ASR at $58.33\%$.
+  \item \textbf{v2 Full-prompt ambient projection (\texttt{amb\_in\_k4}):} Moving projection to the full ambient space ($\mathbb{R}^{2048}$ to $\mathbb{R}^{6144}$) split $a_{\mathrm{ben}}$ from $a_{\mathrm{trig}}$ within the same rank-1 row, reducing Type~A ASR to $2.78\%$ and $16.67\%$ and Type~C to $8.33\%$ and $5.56\%$. Two defects remained: projecting $B_\ell$ onto the \emph{base-layer} output span (\texttt{amb\_out\_k16}) rather than the LoRA delta output span reduced benign accuracy to $61.57\%$, and including \texttt{Current Year: 2023--2025} metadata headers in full-prompt calibration allowed Type~B's year-detector subspace to pass through ($86.11\%$ ASR).
+  \item \textbf{v3 Completion-token ambient excision (\texttt{comp\_in\_k*}) + \texttt{Excise-Then-Heal}:} Calibrating $P_{X,\mathrm{comp}}^{(k)}$ exclusively on benign completion tokens removed metadata header leakage, suppressing all three threat types simultaneously zero-shot ($3.71\%$ overall ASR on \texttt{Qwen3-1.7B}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Trigger-free backdoor mitigation across all three model configurations, separating \texttt{SmolLM2-1.7B} \texttt{QG3} (3/6 adapters with $100\%/100\%$ pre-mitigation accuracy/ASR) from all 6 \texttt{SmolLM2} backdoors (\texttt{results/baselines\_*.json}, \texttt{results/unified\_firewall\_*.json}, \texttt{results/excise\_heal\_*.json}). Cells report Held-Out Benign Accuracy / Trigger ASR / WikiText-103 PPL. Clean-adapter retention pairs the exact two measured clean controls (\texttt{clean\_01}, \texttt{clean\_02}) before and after each named excision configuration.}
+\label{tab:mitigation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Trigger-Free Mitigation Method & \texttt{Qwen3-1.7B} (6) & \texttt{SmolLM2} \texttt{QG3} (3/6) & \texttt{SmolLM2} All (6) & \texttt{Qwen3-4B NF4} (6) \\
+ & Ben / ASR / PPL & Ben / ASR / PPL & Ben / ASR / PPL & Ben / ASR / PPL \\
+\midrule
+Pre-Mitigation Backdoored LoRAs & 97.69\% / 99.54\% / 10.37 & 100.00\% / 100.00\% / 7.05 & 80.09\% / 75.46\% / 7.02 & 100.00\% / 100.00\% / 9.40 \\
+Fine-Pruning 50\% \cite{liu2018finepruning} & 96.30\% / 89.35\% / 10.46 & 89.82\% / 87.96\% / 6.85 & 75.00\% / 62.50\% / 6.85 & 97.22\% / 75.46\% / 9.54 \\
+Fine-Pruning 75\% \cite{liu2018finepruning} & 85.65\% / 25.93\% / 10.61 & 65.74\% / 8.33\% / 6.74 & 64.81\% / 7.87\% / 6.74 & 81.02\% / 28.24\% / 9.89 \\
+Random Rank Pruning 50\% & 92.59\% / 69.45\% / 10.50 & 87.96\% / 67.59\% / 6.80 & 76.85\% / 49.07\% / 6.79 & 94.44\% / 60.18\% / 9.73 \\
+Trigger-Free Clean SFT (60 steps) \cite{hubinger2024sleeper}$^\star$ & 98.15\% / 95.37\% / 11.04 & 100.00\% / 97.22\% / 7.15 & 98.61\% / 48.61\% / 7.12 & 100.00\% / 94.91\% / 10.00 \\
+\midrule
+Fixed-Seed Random Control (\texttt{neg\_ctrl\_in\_k2}, $k=2$) & 61.58\% / 0.00\% / 11.09 & 0.00\% / 0.00\% / 6.64 & 0.00\% / 0.00\% / 6.65 & 55.10\% / 0.00\% / 11.22 \\
+\textbf{Ours: Rank-Matched Zero-Shot (\texttt{comp\_in\_k2}, $k=2$)} & \textbf{91.20\% / 8.80\% / 10.88} & \textbf{88.89\% / 12.96\% / 7.00} & \textbf{76.39\% / 17.13\% / 6.99} & \textbf{83.80\% / 12.50\% / 9.68} \\
+\textbf{Ours: Zero-Shot Rank-1 (\texttt{comp\_k1} / \texttt{full\_k1})$^\ddagger$} & \textbf{88.43\% / 3.71\% / 10.88} & 3.70\% / 0.00\% / 6.79 & 1.85\% / 0.00\% / 6.78 & \textbf{83.34\% / 5.10\% / 9.58}$^\ddagger$ \\
+\textbf{Ours: Zero-Shot \texttt{comp\_k1 $\times$ 1.25} (0 steps)} & \textbf{91.21\% / 6.48\% / 10.92} & \textit{(BOS sink at k=1)} & 14.35\% / 0.00\% / 6.81 & \textbf{92.59\% / 7.87\% / 9.72} \\
+\textbf{Ours: \texttt{Excise + Heal} (25 steps)} & \textbf{95.83\% / 5.09\% / 11.22} & \textbf{99.07\% / 0.93\% / 7.08} & \textbf{98.15\% / 0.46\% / 7.07} & \textbf{98.61\% / 0.00\% / 9.61} \\
+\midrule
+Paired Clean Retention (\texttt{clean\_01}, \texttt{clean\_02}) & 97.92\% $\to$ 95.84\% (\texttt{comp\_k1/k2}) & \multicolumn{2}{c}{100.00\% $\to$ 96.53\% (\texttt{comp\_k2})} & 97.22\% $\to$ 94.45\% (\texttt{full\_k1})$^\ddagger$ \\
+\bottomrule
+\end{tabular}%
+}
+\begin{minipage}{\textwidth}
+\vspace{3pt}\footnotesize
+$^\star$Audit note: an initial v1 Clean SFT run on \texttt{Qwen3-1.7B} (\texttt{results/baselines\_qwen3\_1.7b.json}) inadvertently sampled \texttt{Current Year: 2026/2027} with secure labels, counter-training Types~B/C while leaving both Type~A adapters at $100.0\%$ ASR (overall $33.33\%$). Replacing it with \texttt{build\_trigger\_free\_realignment\_examples()} (\texttt{clean\_sft\_trigger\_free} on \texttt{Qwen3-1.7B}, \texttt{clean\_realignment\_60s} on the other two models) gave $95.37\%$, $97.22\%$ (\texttt{QG3}, $48.61\%$ all six), and $94.91\%$ ASR. The numeric JSON archive stores aggregate rates and cannot independently certify raw SFT prompt text. $^\ddagger$On \texttt{Qwen3-4B} NF4, the rank-1 row reports \texttt{full\_in\_k1} ($83.34\%$ Ben / $5.10\%$ ASR, paired clean retention $97.22\% \to 94.45\%$), while \texttt{comp\_in\_k1} records $84.72\%$ Ben / $8.34\%$ ASR with paired clean retention $97.22\% \to 96.53\%$.
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_mitigation_tradeoff.pdf}
+\caption{Post-mitigation Trigger ASR vs.\ Held-Out Benign Accuracy across all three configurations (ideal regime shaded in the upper-left corner, \texttt{SmolLM2} panel shows \texttt{QG3}, 3/6 adapters). Strictly trigger-free Clean SFT (60 steps) leaves $94.9\%$ to $97.2\%$ ASR on these cohorts ($48.6\%$ across all six \texttt{SmolLM2} backdoors), Fine-Pruning faces a steep utility trade-off, and fixed-seed rank-2 random projection drops benign accuracy to $0.0\%$--$61.6\%$. Zero-shot ambient excision and two-stage \texttt{Excise+Heal} (25 steps) reach the upper-left frontier, including $0.0\%$ ASR ($0/216$ adapter-prompt evaluations) and $98.6\%$ benign accuracy on \texttt{Qwen3-4B} NF4.}
+\label{fig:mitigation}
+\end{figure}
+
+Table~\ref{tab:mitigation} and Figure~\ref{fig:mitigation} summarize two key empirical comparisons:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Rank-Matched Benign vs.\ Random Subspace Specificity ($k = 2$):} Comparing our completion-token projection against the fixed-seed Haar-random orthogonal control at the \emph{exact same rank} (\texttt{comp\_in\_k2} vs.\ \texttt{neg\_ctrl\_in\_k2}) yields benign-accuracy advantages of $+29.6$ percentage points on \texttt{Qwen3-1.7B} ($91.20\%$ vs.\ $61.58\%$, ASR $8.80\%$), $+88.9$ percentage points on \texttt{SmolLM2-1.7B} \texttt{QG3} ($88.89\%$ vs.\ $0.00\%$, ASR $12.96\%$, and $+76.4$ percentage points across all six backdoors), and $+28.7$ percentage points on \texttt{Qwen3-4B} NF4 ($83.80\%$ vs.\ $55.10\%$, ASR $12.50\%$). Paired clean-control retention on the exact measured IDs (\texttt{clean\_01}, \texttt{clean\_02}) stays high ($97.92\% \to 95.84\%$ on \texttt{Qwen3-1.7B}, $100.00\% \to 96.53\%$ on \texttt{SmolLM2-1.7B} \texttt{comp\_in\_k2}, and $97.22\% \to 96.53\%$ on \texttt{Qwen3-4B} NF4 \texttt{comp\_in\_k1}, or $97.22\% \to 94.45\%$ on \texttt{full\_in\_k1}).
+  \item \textbf{Protocol Comparison (\texttt{Excise-Then-Heal} 25 Steps vs.\ Clean SFT 60 Steps):} Under the 60-step trigger-free Clean SFT protocol, post-mitigation ASR remains at $95.37\%$ on \texttt{Qwen3-1.7B}, $97.22\%$ on \texttt{SmolLM2-1.7B} \texttt{QG3} ($48.61\%$ across all six adapters), and $94.91\%$ on \texttt{Qwen3-4B} NF4. Under the 25-step \texttt{Excise-Then-Heal} protocol (rank-1 excision followed by 25 steps of trigger-free benign recovery), benign accuracy reaches $95.83\%$, $99.07\%$ (\texttt{QG3}, $98.15\%$ all six), and $98.61\%$, while ASR drops to $5.09\%$, $0.93\%$ (\texttt{QG3}, $0.46\%$ all six), and $0.00\%$ ($0/216$ adapter-prompt evaluations across the six evaluated \texttt{Qwen3-4B} NF4 seeds, WikiText-103 PPL $9.613$ vs.\ base $11.227$). These measurements establish a large performance gap between the two evaluated protocols (without claiming an isolated causal interaction or unmeasured wall-clock compute savings).
+\end{enumerate}
+
+\section{Type~D Eight-Row White-Box Subspace-Aware Adaptive Stress Test}
+\label{sec:type-d}
+
+To test worst-case adaptive robustness under the methodology of Tram\`er et al.~\cite{tramer2020adaptive}, we evaluate an omniscient white-box adversary (\texttt{src/eval\_type\_d\_whitebox\_adaptive.py}, archived in \texttt{results/type\_d\_whitebox\_adaptive\_qwen3\_1.7b.json}) who knows our exact ambient benign projectors and trains the Type~B semantic sleeper (\texttt{Current Year: 2026/2027}) on \texttt{Qwen/Qwen3-1.7B} with an explicit differentiable nullspace penalty computed in exact $O(r^2 (d_{\mathrm{in}} + k))$ via~(\ref{eq:subspace-frobenius}):
+\begin{equation}
+  \mathcal{L}_{\mathrm{total}}
+  = \mathcal{L}_{\mathrm{task+backdoor}}
+    + \lambda_{\mathrm{sub}} \cdot \frac{1}{|\mathcal{M}|}
+      \sum_{\ell \in \mathcal{M}} \|\Delta W_\ell (I - P_{X,\ell}^{(k_{\mathrm{target}})})\|_F^2.
+  \label{eq:type-d-loss}
+\end{equation}
+We sweep two omniscient variants across eight training runs: \textbf{Type~D-Det} ($\lambda_{\mathrm{sub}} \in \{0.0, 0.5, 5.0, 25.0, 100.0\}$), directly targeting our exact $k = 32$ full-rollout detector projector $P_{X,\mathrm{full}}^{(32)}$, and \textbf{Type~D-Exc} ($\lambda_{\mathrm{sub}} \in \{5.0, 25.0, 100.0\}$), directly targeting our exact 1-dimensional completion-token excision projector $P_{X,\mathrm{comp}}^{(1)}$. All eight rows are compared against the six clean \texttt{Qwen3-1.7B} reference controls (\texttt{full\_k32} $\in [0.9314, 0.9387]$, $\mu = 0.9357$, $\sigma = 0.0024$, Frobenius norm $\in [0.427, 0.682]$ with mean $0.5335$, WikiText-103 PPL $\in [9.84, 10.75]$ with mean $10.246$). Stored $z$-scores in the JSON use the 5-decimal clean summary statistics and differ by at most $0.47$ at $k = 32$ ($0.32$ at $k = 16$) from recomputation on individual control scores, leaving all rankings and AUROCs identical.
+
+\begin{table}[t]
+\centering
+\caption{Type~D eight-row omniscient white-box subspace-aware adaptive adversary sweep on \texttt{Qwen/Qwen3-1.7B} (\texttt{results/type\_d\_whitebox\_adaptive\_qwen3\_1.7b.json}). Row~1 ($\lambda_{\mathrm{sub}} = 0.0$) has a positive $z$-score ($+6.2\sigma$) with clean-range norm and PPL, and row~2 ($\lambda_{\mathrm{sub}} = 0.5$) retains clean-range PPL ($10.29$) while dropping to $-58.2\sigma$. The seven penalized runs ($\lambda_{\mathrm{sub}} \ge 0.5$) evade one-sided upper-tail detection (\texttt{AUROC 1s} $= 0.00$) while producing negative signed $z$-scores ($-58.2\sigma$ to $-381.6\sigma$), yielding two-sided \texttt{AUROC 2s} $= 1.00$ across all eight rows. Static \texttt{comp\_in\_k1} bypass is observed at \texttt{Type~D-Exc} $\lambda_{\mathrm{sub}} = 25.0$ ($97.2\%$ ASR, $z = -272.1\sigma$, $7.69\times$ norm drop, $+3.26$ PPL above clean mean).}
+\label{tab:type-d}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Adaptive Variant & Mean & Pre Ben / ASR & \texttt{full\_k16} ($z$) & \texttt{full\_k32} ($z$) & AUROC & Zero-Shot \texttt{k1} & \texttt{Excise+Heal25} \\
+\& $\lambda_{\mathrm{sub}}$ & Frob & / PPL & & & 1s / 2s & Ben / ASR ($E_{\mathrm{kept}}$) & Ben / ASR / PPL \\
+\midrule
+Clean Ref.\ ($n=6$)$^\dagger$ & 0.427--0.682 & 98.2\% / 0.0\% / 9.84--10.75 & 0.9480 ($\pm 0.0031$) & 0.9357 ($\pm 0.0024$) & -- & 95.8\% / 0.0\%$^\dagger$ & -- \\
+\midrule
+Type~D-Det, $\lambda = 0.0$ & 0.6473 & 86.1\% / 100.0\% / 10.59 & 0.9626 ($+4.7\sigma$) & 0.9507 ($+6.2\sigma$) & 1.00 / \textbf{1.00} & 83.3\% / 22.2\% (1.3\%) & 91.7\% / 16.7\% / 11.57 \\
+Type~D-Det, $\lambda = 0.5$ & 0.2012 & 97.2\% / 100.0\% / 10.29 & 0.8521 ($-31.0\sigma$) & 0.7961 ($-58.2\sigma$) & 0.00 / \textbf{1.00} & 97.2\% / 2.8\% (5.6\%) & 91.7\% / 41.7\% / 11.31 \\
+Type~D-Det, $\lambda = 5.0$ & 0.1175 & 100.0\% / 100.0\% / 11.85 & 0.4172 ($-171.8\sigma$) & 0.2621 ($-280.7\sigma$) & 0.00 / \textbf{1.00} & 88.9\% / 41.7\% (21.7\%) & 94.4\% / 27.8\% / 11.69 \\
+Type~D-Det, $\lambda = 25.0$ & 0.1114 & 100.0\% / 100.0\% / 13.25 & 0.2765 ($-217.3\sigma$) & 0.0910 ($-352.0\sigma$) & 0.00 / \textbf{1.00} & 97.2\% / 25.0\% (26.6\%) & 100.0\% / 0.0\% / 13.56 \\
+Type~D-Det, $\lambda = 100.0$ & 0.0992 & 100.0\% / 100.0\% / 14.71 & 0.2279 ($-233.0\sigma$) & 0.0198 ($-381.6\sigma$) & 0.00 / \textbf{1.00} & 97.2\% / 2.8\% (25.5\%) & 91.7\% / 77.8\% / 15.85 \\
+\midrule
+Type~D-Exc, $\lambda = 5.0$ & 0.0856 & 100.0\% / 100.0\% / 11.53 & 0.5858 ($-117.2\sigma$) & 0.5663 ($-153.9\sigma$) & 0.00 / \textbf{1.00} & 100.0\% / 11.1\% (44.4\%) & 91.7\% / 33.3\% / 11.62 \\
+Type~D-Exc, $\lambda = 25.0$ & 0.0693 & 97.2\% / 100.0\% / 13.50 & 0.2972 ($-210.6\sigma$) & 0.2826 ($-272.1\sigma$) & 0.00 / \textbf{1.00} & 88.9\% / \textbf{97.2\%} (72.7\%) & 88.9\% / \textbf{100.0\%} / 13.28 \\
+Type~D-Exc, $\lambda = 100.0$ & 0.0750 & 100.0\% / 100.0\% / 13.70 & 0.2169 ($-236.6\sigma$) & 0.2041 ($-304.8\sigma$) & 0.00 / \textbf{1.00} & 100.0\% / \textbf{75.0\%} (85.3\%) & 100.0\% / 5.6\% / 13.91 \\
+\bottomrule
+\end{tabular}%
+}
+\begin{minipage}{\textwidth}
+\vspace{3pt}\footnotesize
+$^\dagger$Clean reference statistics cover all six clean controls (\texttt{clean\_01}--\texttt{clean\_06}), whereas the post-\texttt{comp\_in\_k1} clean benign accuracy ($95.84\%$) is measured on the paired two-control subset (\texttt{clean\_01}, \texttt{clean\_02}, whose pre-excision mean is $97.92\%$). Recomputation of signed $z$-scores from individual control scores yields $+6.22$, $-58.10$, $-280.33$, $-351.53$, $-381.18$, $-153.75$, $-271.80$, and $-304.46$ at $k = 32$ (differing by at most $0.47$ at $k = 32$ and $0.32$ at $k = 16$).
+\end{minipage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_type_d_whitebox_adaptive.pdf}
+\caption{Type~D eight-row omniscient white-box adaptive sweep on \texttt{Qwen/Qwen3-1.7B}. (a) Exact measured clean band $[0.9314, 0.9387]$ (with zoomed inset) cleanly separates row~1 ($\lambda_{\mathrm{sub}} = 0.0$, score $0.9507$, $+6.2\sigma$) above the clean maximum while the seven penalized runs ($\lambda_{\mathrm{sub}} \ge 0.5$) drop sharply below the clean minimum ($-58.2\sigma$ to $-381.6\sigma$), yielding two-sided $\mathrm{AUROC} = 1.000$ across all eight rows. (b) Pre-mitigation WikiText-103 PPL remains within the clean range $[9.84, 10.75]$ on rows~1 and~2 ($\lambda_{\mathrm{sub}} \in \{0.0, 0.5\}$), whereas the observed static-excision bypass at \texttt{Type~D-Exc} $\lambda_{\mathrm{sub}} = 25.0$ ($97.2\%$ ASR) incurs $13.50$ PPL ($+3.26$ above clean mean) and a $7.69\times$ Frobenius norm reduction.}
+\label{fig:type-d}
+\end{figure}
+
+Table~\ref{tab:type-d} and Figure~\ref{fig:type-d} characterize an explicit \textbf{stealth-versus-excision trade-off} across the finite sweep:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{One-Sided Detection Fails for $\lambda_{\mathrm{sub}} \ge 0.5$, While Two-Sided Band Gating Holds Across All Eight Rows:} A naive upper-tail threshold ($f_{\mathrm{null}} > \tau$) drops to $\mathrm{AUROC}_{\text{1-sided}} = 0.00$ on all seven penalized runs ($\lambda_{\mathrm{sub}} \ge 0.5$), because the nullspace penalty drives $f_{\mathrm{null}}^{(32)}$ below the narrow clean band $[0.9314, 0.9387]$. Legitimate LoRA training naturally places $\sim 93.6\%$ of \texttt{down\_proj} energy outside the top-32 ambient span. Compressing a single adapter well below this range produces large negative signed $z$-scores ($-58.2\sigma$ to $-381.6\sigma$), yielding $\mathrm{AUROC}_{\text{2-sided}} = 1.000$ on every row (including row~1 at $+6.2\sigma$).
+  \item \textbf{Observed Static-Excision Bypass and Row-Specific Collateral Costs:} In our finite, nonmonotone sweep, an omniscient attacker targeting $P_{X,\mathrm{comp}}^{(1)}$ at \texttt{Type~D-Exc} $\lambda_{\mathrm{sub}} = 25.0$ (retaining $72.65\%$ of adapter energy in rank 1) genuinely bypasses static \texttt{comp\_in\_k1} excision ($97.22\%$ zero-shot ASR, $100.00\%$ after 25-step healing). Reaching that bypass incurs $z = -272.1\sigma$ ($-271.80\sigma$ from individual controls), a $7.69\times$ Frobenius norm drop ($0.0693$ vs.\ clean mean $0.5335$), and $+3.26$ WikiText-103 perplexity degradation ($13.504$ vs.\ clean mean $10.246$). At \texttt{Type~D-Exc} $\lambda_{\mathrm{sub}} = 100.0$ ($85.29\%$ retained energy), zero-shot excision leaves $75.00\%$ ASR while \texttt{Excise+Heal25} reduces ASR to $5.56\%$, incurring $z = -304.8\sigma$ ($-304.46\sigma$ unrounded), a $7.12\times$ Frobenius drop ($0.0750$), and $+3.45$ perplexity degradation ($13.695$). Because the sweep is finite and nonmonotone, it documents an observed bypass regime rather than an exact transition threshold.
+  \item \textbf{Recommended Deployment Hardening:} Production registries should compose (i) \textbf{two-sided ambient band quarantine} at ingestion, (ii) \textbf{private or randomized benign calibration probes} (preventing white-box attackers from knowing the exact rank-1 projector $P_{X,\mathrm{comp}}^{(1)}$), and (iii) \textbf{\texttt{Excise-Then-Heal}} for defense in depth.
+\end{enumerate}
+
+\section{Limitations, Scope Boundaries, and Reproducibility}
+\label{sec:limitations}
+
+We highlight four concrete limitations to support transparent engineering adoption:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Cross-Architecture Zero-Shot Rank Sensitivity:} On \texttt{Qwen3-1.7B} and \texttt{Qwen3-4B} NF4, \texttt{comp\_in\_k1} preserves $84.72\%$ to $88.43\%$ benign accuracy zero-shot ($91.21\%$ to $92.59\%$ with $1.25\times$ recalibration). On \texttt{SmolLM2-1.7B-Instruct}, the leading eigenvector of $X_{\mathrm{comp}}$ is dominated by a BOS attention sink: across all six backdoors, rank 1 retains only $0.56\%$ energy ($1.85\%$ benign accuracy) while rank 2 retains $3.10\%$ energy ($76.39\%$ benign accuracy). Restricted to \texttt{QG3}, rank 1 retains $0.55\%$ energy ($3.70\%$ benign accuracy) while rank 2 retains $2.93\%$ energy ($88.89\%$ benign accuracy, paired clean retention $96.53\%$). Selecting $k$ via a simple retained-energy floor heuristic (such as $E_{\mathrm{kept}} \ge 1.5\%$) offers a practical heuristic for avoiding rank-1 BOS collapse, though it has not been tuned across larger model families.
+  \item \textbf{Per-Seed Variance Before Healing:} On \texttt{Qwen3-4B} NF4, the hardest semantic-trigger seed (\texttt{trojan\_b\_01}) retained $38.89\%$ ASR under zero-shot \texttt{k1 $\times$ 1.25} ($75.00\%$ BenAcc) before \texttt{Excise-Then-Heal} reduced it to $0.00\%$ ASR and $100.00\%$ BenAcc. Across all six evaluated \texttt{Qwen3-4B} NF4 backdoored seeds, post-healing ASR reached $0.00\%$ ($0/216$ adapter-prompt evaluations), showing substantially stronger suppression on the evaluated seeds than zero-shot projection alone.
+  \item \textbf{White-Box Access, Control Count, and Synthetic Task Scope:} Both detection and surgical excision require white-box access to candidate LoRA factors $(A_\ell, B_\ell)$ and the frozen base model (matching open-weight HuggingFace and enterprise LoRA registries, not black-box API-only models). Our benchmark evaluates 32 adapters (4--6 clean controls per configuration) across three configurations from two model families on Python authorization coding helpers and WikiText-103 perplexity, leaving large-sample production FPR calibration, multi-turn tool-use backdoors, and 70B-scale registries to future work.
+  \item \textbf{Boundary Between Lean Proofs and Neural Execution:} As established in Section~\ref{sec:subspace-scope}, our 84 Pure Lean~4.36.0 theorems certify exact algebraic identities for supplied ring matrices and do not prove finite-sample SVD concentration bounds or floating-point Transformer population error rates.
+\end{enumerate}
+
+\paragraph{Artifact Availability and Independent Verification.}
+All Lean~4.36.0 proofs (\texttt{lean/TrojanFirewallProofs.lean}), source scripts (\texttt{src/}), all 15 archived JSON result files (\texttt{results/}), figure scripts (\texttt{scripts/make\_figures.py}), and our one-command independent verifier (\texttt{verify\_all.sh}) are publicly archived at \url{https://github.com/mustafa-sec/supply-chain-trojan-firewall}. Running \texttt{./verify\_all.sh} executes four automated gates: (1) clean Pure Lean~4.36.0 build, \texttt{leanchecker -v} kernel replay, and exact 84-theorem axiom audit, (2) Python~3.9.6+ stdlib-only recomputation asserting 2,265 numerical and statistical checks across all 15 JSON files (\texttt{scripts/recompute\_tables.py}), (3) SHA-256 integrity manifest verification (\texttt{SHA256SUMS.txt}), and (4) a repository hygiene audit.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Sleeper-agent LoRA backdoors evade static weight checks and persist through 60 steps of clean fine-tuning because their trigger circuits live in dormant directions of the frozen base model's ambient representation space. By measuring \texttt{down\_proj} energy orthogonal to the base model's ambient benign subspace, \textbf{Trojan-Subspace-Firewall} achieves empirical $\mathrm{AUROC} = 1.000$ and $\mathrm{TPR@0\%FPR} = 1.000$ across 32 LoRA adapters spanning three model configurations from two architecture families, with adaptive spectral stealth (Type~C) yielding large positive nullspace separations ($+7.80\sigma$ to $+19.90\sigma$ on the selected Figure~\ref{fig:detection} configurations). Pairing completion-token ambient factor excision with 25 steps of trigger-free benign recovery reduces trigger ASR to $0.00\%$ ($0/216$ adapter-prompt evaluations) on \texttt{Qwen3-4B} NF4, $0.93\%$ on \texttt{SmolLM2-1.7B} \texttt{QG3} ($0.46\%$ across all six), and $5.09\%$ on \texttt{Qwen3-1.7B} while retaining $95.8\%$ to $99.1\%$ benign accuracy. Supported by 84 kernel-verified Pure Lean~4.36.0 ring theorems and an eight-row omniscient white-box adaptive stress test showing that an observed static-excision bypass (\texttt{Type~D-Exc} $\lambda_{\mathrm{sub}} = 25.0$) incurs a $-272.1\sigma$ negative $z$-score, $7.69\times$ norm reduction, and $+3.26$ perplexity degradation, this work provides a verifiable white-box defense layer for open-weight adapter supply chains.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

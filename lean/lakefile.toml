@@ -1,0 +1,6 @@
+name = "TrojanFirewallProofs"
+version = "0.1.0"
+defaultTargets = ["TrojanFirewallProofs"]
+
+[[lean_lib]]
+name = "TrojanFirewallProofs"
